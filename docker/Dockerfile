@@ -1,17 +1,7 @@
 # ROS 2 Humble + jie_3d_nav 开发环境
 # 基于 Ubuntu 22.04 + ROS 2 Humble 官方镜像
-# 
-# 如果国内镜像源不可用，请使用以下方法之一：
-# 1. 配置Docker镜像加速器（推荐）
-# 2. 使用代理
-# 3. 使用其他可用的镜像源
 
-# 尝试多个镜像源
-# 官方源: ros:humble-desktop-full
-# 阿里云: registry.cn-hangzhou.aliyuncs.com/ros/ros:humble-desktop-full
-# 腾讯云: ccr.ccs.tencentyun.com/ros/ros:humble-desktop-full
-
-FROM ros:humble-desktop
+FROM jihyeokkim/humble-desktop-full:latest
 
 LABEL maintainer="zhangwanjie@126.com"
 LABEL description="jie_3d_nav 3D Navigation System Development Environment"
