@@ -1,0 +1,89 @@
+version: '3.8'
+
+services:
+  # 开发环境 - 用于编译和开发
+  dev:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: jie_3d_nav:dev
+    container_name: jie_3d_nav_dev
+    hostname: jie_3d_nav_dev
+    
+    # 图形界面支持
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - QT_X11_NO_MITSHM=1
+      - ROS_DOMAIN_ID=0
+    
+    # X11 转发
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ${HOME}/.Xauthority:/root/.Xauthority:rw
+      - ..:/root/ros2_ws/src/jie_3d_nav:rw
+    
+    # 网络配置
+    network_mode: host
+    
+    # 工作目录
+    working_dir: /root/ros2_ws
+    
+    # 特权模式 (用于硬件访问)
+    privileged: true
+    
+    # 实时性配置
+    ulimits:
+      rtprio: 99
+    
+    command: bash
+
+  # Web 测试环境 - 用于 Web 界面测试
+  web-test:
+    extends:
+      service: dev
+    container_name: jie_3d_nav_web
+    hostname: jie_3d_nav_web
+    
+    ports:
+      - "8080:8080"  # Web 界面
+      - "9090:9090"  # rosbridge websocket
+    
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - QT_X11_NO_MITSHM=1
+      - ROS_DOMAIN_ID=0
+      - MAP_PACKAGE=${MAP_PACKAGE:-/root/maps/default}
+    
+    command: >
+      bash -c "source /opt/ros/humble/setup.bash &&
+               colcon build --packages-select jie_map_msgs jie_octomap octo_planner &&
+               source install/setup.bash &&
+               ros2 launch octo_planner web_test.launch.py"
+
+  # 完整导航环境 - 需要机器人硬件
+  nav:
+    extends:
+      service: dev
+    container_name: jie_3d_nav_nav
+    hostname: jie_3d_nav_nav
+    
+    # 设备挂载 (用于激光雷达等传感器)
+    devices:
+      - /dev/ttyUSB0:/dev/ttyUSB0
+      - /dev/ttyACM0:/dev/ttyACM0
+    
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - QT_X11_NO_MITSHM=1
+      - ROS_DOMAIN_ID=0
+    
+    command: >
+      bash -c "source /opt/ros/humble/setup.bash &&
+               source install/setup.bash &&
+               ros2 launch octo_planner nav.launch.py"
+
+# 网络配置
+networks:
+  default:
+    name: jie_3d_nav_network
+    driver: bridge
