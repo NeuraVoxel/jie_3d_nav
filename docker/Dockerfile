@@ -15,6 +15,13 @@ ENV LC_ALL=C.UTF-8
 # 设置工作目录
 WORKDIR /root/ros2_ws
 
+# 修复 ROS GPG 密钥冲突（基础镜像已有旧配置）
+# RUN rm -f /usr/share/keyrings/ros-archive-keyring.gpg \
+#            /usr/share/keyrings/ros2-latest-archive-keyring.gpg && \
+#     curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key | gpg --dearmor -o /usr/share/keyrings/ros-archive-keyring.gpg && \
+#     rm -f /etc/apt/sources.list.d/ros2.list && \
+#     echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu $(. /etc/os-release && echo $UBUNTU_CODENAME) main" | tee /etc/apt/sources.list.d/ros2.list > /dev/null
+
 # 更新并安装基础工具
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
