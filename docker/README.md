@@ -10,6 +10,35 @@
 
 ## 快速开始
 
+### 0. 配置 Docker 镜像加速器（国内用户必做）
+
+如果在国内遇到镜像拉取失败，需要配置镜像加速器：
+
+```bash
+# 方法1: 使用提供的配置文件
+sudo cp docker/daemon.json /etc/docker/daemon.json
+sudo systemctl restart docker
+
+# 方法2: 手动编辑
+sudo vim /etc/docker/daemon.json
+```
+
+配置内容示例（已包含在 `docker/daemon.json`）：
+```json
+{
+  "registry-mirrors": [
+    "https://docker.m.daocloud.io",
+    "https://docker.rainbond.cc",
+    "https://dockerhub.icu"
+  ]
+}
+```
+
+配置后重启 Docker：
+```bash
+sudo systemctl restart docker
+```
+
 ### 1. 构建 Docker 镜像
 
 ```bash
