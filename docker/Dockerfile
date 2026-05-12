@@ -67,6 +67,9 @@ RUN apt-get update && apt-get install -y \
     ros-${ROS_DISTRO}-tf2-msgs \
     ros-${ROS_DISTRO}-tf2-ros \
     ros-${ROS_DISTRO}-visualization-msgs \
+    # Gazebo Classic
+    ros-${ROS_DISTRO}-gazebo-ros-pkgs \
+    ros-${ROS_DISTRO}-gazebo-ros2-control \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Open3D (try apt first, fallback to pip)
