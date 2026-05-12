@@ -1,0 +1,80 @@
+version: '3.8'
+
+services:
+  # Development container with GUI support
+  jie-3d-nav-dev:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: jie-3d-nav:humble
+    container_name: jie-3d-nav-dev
+    
+    # GUI support (X11 forwarding)
+    environment:
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+      - ROS_DOMAIN_ID=0
+    
+    volumes:
+      # Workspace mount
+      - ..:/ros2_ws/src/jie_3d_nav:rw
+      # Build artifacts (persistent)
+      - jie-build:/ros2_ws/build
+      - jie-install:/ros2_ws/install
+      - jie-log:/ros2_ws/log
+      # X11 socket for GUI
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    
+    # Network for ROS 2 and web visualization
+    network_mode: host
+    
+    # IPC for shared memory
+    ipc: host
+    
+    # Privileged for hardware access (optional)
+    # privileged: true
+    
+    working_dir: /ros2_ws
+    stdin_open: true
+    tty: true
+    
+    command: bash
+
+  # Web visualization only (no GUI needed)
+  jie-3d-nav-web:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: jie-3d-nav:humble
+    container_name: jie-3d-nav-web
+    
+    environment:
+      - ROS_DOMAIN_ID=0
+    
+    volumes:
+      - ..:/ros2_ws/src/jie_3d_nav:rw
+      - jie-build:/ros2_ws/build
+      - jie-install:/ros2_ws/install
+      - jie-log:/ros2_ws/log
+    
+    ports:
+      - "9090:9090"  # rosbridge websocket
+      - "8000:8000"  # HTTP server
+    
+    network_mode: host
+    ipc: host
+    
+    working_dir: /ros2_ws
+    stdin_open: true
+    tty: true
+    
+    command: >
+      bash -c "source /opt/ros/humble/setup.bash &&
+               colcon build --packages-select jie_map_msgs jie_octomap octo_planner &&
+               source install/setup.bash &&
+               ros2 launch jie_octomap web_octomap.launch.py"
+
+volumes:
+  jie-build:
+  jie-install:
+  jie-log:
