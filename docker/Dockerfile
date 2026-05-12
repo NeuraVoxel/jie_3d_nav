@@ -74,15 +74,14 @@ RUN apt-get update && \
     (apt-get install -y libopen3d-dev || echo "libopen3d-dev not available via apt") && \
     rm -rf /var/lib/apt/lists/*
 
-# Install Python Open3D
+# Install Python Open3D (use --ignore-installed to avoid conflicts with system packages)
 RUN python3 -m pip install --no-cache-dir --upgrade pip && \
-    python3 -m pip install --no-cache-dir open3d
+    python3 -m pip install --no-cache-dir --ignore-installed open3d
 
-# Initialize rosdep
+# Initialize rosdep (skip update since all deps are installed via apt)
 RUN if [ ! -d /etc/ros/rosdep/sources.list.d ]; then \
         rosdep init; \
-    fi && \
-    rosdep update
+    fi
 
 # Create workspace
 WORKDIR /ros2_ws
